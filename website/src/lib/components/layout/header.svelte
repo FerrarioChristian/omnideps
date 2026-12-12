@@ -14,8 +14,11 @@
 		<AutoBreadcrumb />
 	</div>
 	<div class="flex items-center gap-1">
-		<a href="/" class="text-xs text-muted-foreground hover:text-foreground font-medium px-2 py-1 rounded transition-colors mr-1">
+		<a href="/" class="text-xs text-muted-foreground hover:text-foreground font-medium px-2 py-1 rounded transition-colors">
 			Home
+		</a>
+		<a href="/demo" class="text-xs text-muted-foreground hover:text-foreground font-medium px-2 py-1 rounded transition-colors mr-1">
+			Playground
 		</a>
 		<div class="hidden items-center md:flex">
 			<SocialLinks links={socialLinks} />

@@ -12,6 +12,8 @@
 		excerpt: string;
 	}
 
+	let { pill = false }: { pill?: boolean } = $props();
+
 	let open = $state(false);
 	let query = $state('');
 	let searchResults = $state<PagefindResult[]>([]);
@@ -92,19 +94,39 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-<Button
-	variant="outline"
-	class="text-muted-foreground relative h-8 w-full justify-start rounded-md text-sm"
-	onclick={() => { open = true; loadPagefind(); }}
->
-	<SearchIcon class="mr-2 size-4" />
-	<span class="inline-flex">Search docs...</span>
-	<kbd
-		class="bg-muted text-muted-foreground pointer-events-none ml-auto hidden h-5 select-none items-center gap-1 rounded border px-1.5 font-mono text-[10px] font-medium sm:flex"
+{#if pill}
+	<Button
+		variant="outline"
+		size="sm"
+		class="h-8 gap-2 rounded-full border-border/80 bg-card/65 px-3 text-muted-foreground hover:bg-muted/70 hover:text-foreground sm:w-44 sm:justify-between lg:w-52 cursor-pointer"
+		onclick={() => { open = true; loadPagefind(); }}
+		aria-label="Search documentation"
 	>
-		<span class="text-xs">⌘</span>K
-	</kbd>
-</Button>
+		<span class="flex items-center gap-2">
+			<SearchIcon class="size-3.5 shrink-0" />
+			<span class="hidden text-xs sm:inline">Search docs...</span>
+		</span>
+		<kbd
+			class="bg-muted text-muted-foreground pointer-events-none hidden h-5 select-none items-center gap-0.5 rounded-full border px-1.5 font-mono text-[10px] font-medium sm:inline-flex"
+		>
+			<span>⌘</span>K
+		</kbd>
+	</Button>
+{:else}
+	<Button
+		variant="outline"
+		class="text-muted-foreground relative h-8 w-full justify-start rounded-md text-sm"
+		onclick={() => { open = true; loadPagefind(); }}
+	>
+		<SearchIcon class="mr-2 size-4" />
+		<span class="inline-flex">Search docs...</span>
+		<kbd
+			class="bg-muted text-muted-foreground pointer-events-none ml-auto hidden h-5 select-none items-center gap-1 rounded border px-1.5 font-mono text-[10px] font-medium sm:flex"
+		>
+			<span class="text-xs">⌘</span>K
+		</kbd>
+	</Button>
+{/if}
 
 <Command.Dialog bind:open onOpenChange={handleOpenChange}>
 	<Command.Input placeholder="Search documentation..." bind:value={query} />
