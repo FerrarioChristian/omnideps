@@ -4,15 +4,15 @@
 	import Network from '@lucide/svelte/icons/network';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import { reveal, parallax } from '$lib/actions/reveal.js';
+	import PipelineStageArt from './PipelineStageArt.svelte';
 
 	const STAGES = [
 		{
 			step: '01',
+			art: 'extract' as const,
 			phase: 'Extract Concrete Syntax',
 			command: 'Phase 1 · ε',
 			icon: Code2,
-			screenshot: '/screenshots/omnideps-playground.png',
-			screenshotAlt: 'Omnideps Live Playground parsing Java source code into structured entities',
 			summary:
 				'Discovers source files across your workspace and parses each translation unit in parallel using official Tree-sitter grammars — no compiler setup or build step required.',
 			points: [
@@ -23,11 +23,10 @@
 		},
 		{
 			step: '02',
+			art: 'resolve' as const,
 			phase: 'Resolve Types & Scopes',
 			command: 'Phase 2 · ρ',
 			icon: GitBranch,
-			screenshot: '/screenshots/omnideps-inspector.png',
-			screenshotAlt: 'Omnideps Node Inspector showing resolved outgoing Calls, Instantiates, and UsesLocalType edges',
 			summary:
 				'Normalizes language-specific AST constructs into a canonical Intermediate Representation and resolves symbolic references across file and module boundaries.',
 			points: [
@@ -38,11 +37,10 @@
 		},
 		{
 			step: '03',
+			art: 'graph' as const,
 			phase: 'Synthesize & Explore Graph',
 			command: 'Phase 3 · γ',
 			icon: Network,
-			screenshot: '/screenshots/omnideps-graph.png',
-			screenshotAlt: 'Omnideps Cytoscape compound dependency graph with interactive filters',
 			summary:
 				'Builds a directed architectural multi-graph with 16 formal edge kinds ready for interactive exploration in the embedded visualizer or automated CI pipelines.',
 			points: [
@@ -123,31 +121,25 @@
 			</div>
 		</div>
 
-		<!-- 3-Stage Cards with Real Product Captures -->
+		<!-- 3-Stage Cards with Explanatory Architectural Illustrations -->
 		<div class="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-3">
 			{#each STAGES as stage, idx (stage.step)}
 				{@const Icon = stage.icon}
 				<article
 					use:reveal={{ delay: idx * 110 }}
-					class="flex flex-col overflow-hidden rounded-2xl border border-border bg-card/30"
+					class="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card/30"
 				>
-					<!-- Real Screenshot Window -->
+					<!-- Explanatory Monochrome Architectural Visual -->
 					<div
-						class="relative aspect-[16/10] w-full overflow-hidden border-b border-border/80 bg-[#141414]"
+						class="relative aspect-[16/10] w-full overflow-hidden border-b border-border/80 bg-[#0d0d0d]"
 					>
-						<img
-							src={stage.screenshot}
-							alt={stage.screenshotAlt}
-							loading="lazy"
-							decoding="async"
-							class="h-full w-full object-cover object-top"
-						/>
+						<PipelineStageArt stage={stage.art} />
 						<div
 							aria-hidden="true"
-							class="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-background/85 to-transparent"
+							class="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#0d0d0d]/90 to-transparent"
 						></div>
 						<span
-							class="absolute bottom-3 left-4 inline-flex items-center gap-1.5 rounded-md border border-border/80 bg-background/85 px-2 py-0.5 font-mono text-[11px] text-foreground tabular-nums backdrop-blur-sm"
+							class="absolute bottom-3 left-4 inline-flex items-center gap-1.5 rounded-md border border-white/12 bg-[#0d0d0d]/85 px-2 py-0.5 font-mono text-[11px] text-neutral-200 tabular-nums backdrop-blur-sm"
 						>
 							{stage.step} · {stage.command}
 						</span>
