@@ -25,9 +25,9 @@ omnideps analyze <PATH> [OPTIONS]
 | Flag | Long Flag | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `-o` | `--output <FILE>` | *None* | Output Cytoscape JSON file path for interactive graph rendering (e.g., `graph.json`). |
-| | `--raw` | `false` | When used with `-o`, also exports the raw internal `DependencyGraph` schema alongside, saved as `raw_<output>`. |
-| `-c` | `--csv <FILE>` | *None* | Export comprehensive quantitative analysis metrics to a CSV file. |
-| `-s` | `--summary` | `false` | Calculate and display formatted analysis summary statistics (modules, types, resolved and failed references) in the terminal. |
+| | `--raw` | `false` | Exports the raw canonical `DependencyGraph` JSON. Saved as `raw_<output>` when `-o` is provided, or `raw_graph.json` in the current directory if `-o` is omitted. |
+| `-c` | `--csv <FILE>` | *None* | Export entity summary counts (`total_modules,total_structured,total_free`) to a CSV file. |
+| `-s` | `--summary` | `false` | Calculate and display analysis summary statistics (modules, structured types, free functions, resolved and unknown references) in the terminal. |
 | `-d` | `--debug-refs` | `false` | Print detailed debug information for all references (both resolved and unresolved). |
 | `-f` | `--failed-only` | `false` | Print debug information **only** for unresolved/failed references. |
 | | `--config <FILE>` | *None* | Path to a custom `omnideps.json` configuration file defining architectural strategies. |
@@ -37,26 +37,26 @@ omnideps analyze <PATH> [OPTIONS]
 
 ## Examples
 
-### 1. Basic Analysis & Graph Export
+### 1. Basic Analysis & Cytoscape Graph Export
 
-Extract dependencies and save the Cytoscape graph:
+Extract dependencies and save the Cytoscape.js graph:
 
 ```bash
 omnideps analyze ./my-project -o output.json
 ```
 
-This generates `output.json` conforming to Cytoscape.js elements format, ready to be inspected or loaded into external tools.
+This generates `output.json` as a flat Cytoscape.js elements array, ready to import into `omnideps serve` or any Cytoscape-compatible viewer.
 
 ### 2. Exporting Both Cytoscape and Raw Graphs
 
-If you need the raw formal intermediate representation graph alongside Cytoscape:
+If you need the canonical `DependencyGraph` JSON alongside Cytoscape format:
 
 ```bash
 omnideps analyze ./my-project -o graph.json --raw
 ```
 
 This produces two files:
-* `graph.json`: Cytoscape format.
+* `graph.json`: Cytoscape.js elements array.
 * `raw_graph.json`: Canonical `DependencyGraph` structure (`nodes` and `edges` with formal `DependencyEdgeKind`).
 
 ### 3. Displaying Summary Statistics & CSV Export
@@ -65,19 +65,20 @@ This produces two files:
 omnideps analyze ./src -s -c summary.csv
 ```
 
-Outputs a terminal report:
+Outputs a terminal summary:
 ```text
 === ANALYSIS CARTELLA ./src ===
-============================================================
-ANALYSIS SUMMARY
-------------------------------------------------------------
-Total Modules:                18
-Total Structured Types:       142
-Total Free Functions:         64
-Resolved References:          1,280
-Failed References:            14
-Resolution Rate:              98.92%
-============================================================
+Modules: 18
+Structured types: 142
+Free functions: 64
+Resolved references: 1280
+Unknown references: 14
+```
+
+And writes `summary.csv`:
+```text
+total_modules,total_structured,total_free
+18,142,64
 ```
 
 ### 4. Debugging Unresolved References

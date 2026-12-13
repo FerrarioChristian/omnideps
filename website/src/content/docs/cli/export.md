@@ -1,12 +1,12 @@
 ---
 title: omnideps export-cyto
-description: Convert internal DependencyGraph JSON files into Cytoscape.js format.
+description: Convert canonical DependencyGraph JSON files into Cytoscape.js format.
 order: 6
 ---
 
 # `omnideps export-cyto`
 
-The `export-cyto` command converts a previously generated canonical `DependencyGraph` JSON file into Cytoscape.js compatible elements format.
+The `export-cyto` command converts a previously generated canonical `DependencyGraph` JSON file into a flat Cytoscape.js elements array.
 
 ```bash
 omnideps export-cyto <INPUT_FILE> <OUTPUT_FILE>
@@ -17,10 +17,10 @@ omnideps export-cyto <INPUT_FILE> <OUTPUT_FILE>
 ## When to Use
 
 When running `omnideps analyze ./project -o graph.json --raw`, Omnideps outputs:
-1. `graph.json`: Cytoscape format.
-2. `raw_graph.json`: Canonical `DependencyGraph` containing full AST component objects and edge kinds.
+1. `graph.json`: Cytoscape.js elements array.
+2. `raw_graph.json`: Canonical `DependencyGraph` containing full IR `nodes` and `edges` with formal `DependencyEdgeKind`.
 
-If you later want to re-export a modified or filtered `raw_graph.json` back into Cytoscape format without re-running the entire source analysis, use `export-cyto`:
+If you later filter, transform, or merge a `raw_graph.json` programmatically and want to convert it back into a file ready for Cytoscape.js (or for importing into `omnideps serve` → **Custom Analysis** → **Import JSON**), use `export-cyto`:
 
 ```bash
 omnideps export-cyto raw_graph.json web_cytoscape.json
@@ -30,31 +30,40 @@ omnideps export-cyto raw_graph.json web_cytoscape.json
 
 ## Output Schema
 
-The resulting file adheres to standard Cytoscape elements structure:
+`export-cyto` (and `omnideps analyze -o`) emits a flat JSON array of Cytoscape elements using `::`-delimited qualified IDs, `parent` links for compound module/type nesting, and edge `label` values matching `DependencyEdgeKind`:
 
 ```json
-{
-  "elements": {
-    "nodes": [
-      {
-        "data": {
-          "id": "com.omnideps.core.Engine",
-          "label": "Engine",
-          "type": "class",
-          "parent": "com.omnideps.core"
-        }
-      }
-    ],
-    "edges": [
-      {
-        "data": {
-          "id": "e_01",
-          "source": "com.omnideps.core.Engine",
-          "target": "com.omnideps.core.StorageService",
-          "kind": "UsesFieldType"
-        }
-      }
-    ]
+[
+  {
+    "data": {
+      "id": "demo",
+      "label": "demo",
+      "type": "Module"
+    }
+  },
+  {
+    "data": {
+      "id": "demo::Engine",
+      "label": "Engine",
+      "type": "Class",
+      "parent": "demo"
+    }
+  },
+  {
+    "data": {
+      "id": "demo::StorageService",
+      "label": "StorageService",
+      "type": "Interface",
+      "parent": "demo"
+    }
+  },
+  {
+    "data": {
+      "id": "e0",
+      "source": "demo::Engine",
+      "target": "demo::StorageService",
+      "label": "UsesFieldType"
+    }
   }
-}
+]
 ```
