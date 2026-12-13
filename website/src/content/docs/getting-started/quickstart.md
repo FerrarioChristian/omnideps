@@ -6,55 +6,55 @@ order: 2
 
 # 5-Minute Quickstart
 
-Follow this guide to run your first architectural analysis and view the resulting dependency graph.
+Follow this guide to run your first architectural analysis and explore the resulting dependency graph — or try the [Online Playground](/demo) directly in your browser without installing anything.
 
 ---
 
 ## Step 1: Run an Analysis
 
-Point Omnideps to any repository or source directory containing code in Rust, Java, Python, C, or C++:
+Point Omnideps at any repository, directory, or single source file containing Java, Rust, Python, C, or C++ code:
 
 ```bash
-omnideps analyze ./path-to-my-project --output dependencies.json
+omnideps analyze ./path-to-my-project --output dependencies.json --summary
 ```
 
 Omnideps will:
 1. Discover all source files matching supported extensions.
-2. Parse the AST using multi-threaded Tree-sitter grammars.
-3. Extract entities (classes, structs, functions, modules) and statements.
-4. Execute type and name resolution to link callers with callees and types.
-5. Save the Cytoscape-formatted graph directly to `dependencies.json` (or pass `--raw` to also export `raw_dependencies.json`).
+2. Parse concrete syntax trees in parallel using official Tree-sitter grammars.
+3. Extract entities (modules, classes, structs, interfaces, traits, functions, fields) into a canonical IR.
+4. Resolve cross-file types, scopes, inheritance hierarchies, and call targets.
+5. Save the Cytoscape-formatted graph to `dependencies.json` (pass `--raw` to also write the canonical graph to `raw_dependencies.json`) and print summary metrics to your terminal.
 
 ---
 
 ## Step 2: Launch the Web Visualizer
 
-To inspect the dependencies interactively in your browser:
+To explore graphs interactively in your browser:
 
 ```bash
-omnideps serve
+omnideps serve --host 127.0.0.1
 ```
 
-This starts a local Axum server at `http://127.0.0.1:3000` and automatically opens your default browser.
+This starts the embedded Axum server at `http://localhost:3000` and automatically opens your default browser.
 
 <div class="rounded-lg border bg-muted/30 p-4 text-sm my-4">
-  <strong>Tip:</strong> If port 3000 is occupied, supply a custom port with <code>omnideps serve --port 8080</code>.
+  <strong>Note:</strong> Running <code>omnideps serve</code> without <code>--host</code> binds to <code>0.0.0.0:3000</code> (container/headless-friendly mode) and does not auto-launch a browser window — simply open <code>http://localhost:3000</code> manually. Pass <code>--port 8080</code> if port 3000 is already in use.
 </div>
 
-Inside the UI you can:
-* Load your freshly generated `dependencies.json` or choose a folder to analyze on-the-fly.
-* Filter components by type (classes, functions, files, modules).
-* Zoom, pan, and run force-directed layout simulations (fCoSE / CoSE).
-* Inspect in-degree and out-degree relationships for any selected node.
+Inside the web visualizer you can:
+* Switch to **Custom Analysis** to analyze a local directory, paste an ad-hoc code snippet, or import a generated `dependencies.json` file.
+* Filter the graph by **structural** (`IsA`, `Implements`, `UsesFieldType`, `Imports`, …) and **behavioral** (`Calls`, `Instantiates`, `AccessesField`) edge kinds or entity categories.
+* Click any node to dim unrelated context and inspect its resolved **In-Degree** and **Out-Degree** edges in the right-hand sidebar.
+* Open the **Reports** tab to run built-in empirical accuracy benchmarks directly in the browser.
 
 ---
 
-## Step 3: Export CSV Metrics
+## Step 3: Export CSV Summary Metrics
 
-If you are performing architectural research or code smell detection, export a tabular CSV summary:
+For quantitative reporting or spreadsheets, export the high-level entity summary to CSV:
 
 ```bash
 omnideps analyze ./path-to-my-project -o deps.json -c report.csv
 ```
 
-The CSV report contains summary metrics including total node counts, edge distributions, and reference resolution statistics.
+This writes `report.csv` with total module, structured type, and free function counts (`total_modules,total_structured,total_free`).

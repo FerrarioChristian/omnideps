@@ -63,16 +63,23 @@ flowchart LR
 
 ## Installation
 
-### Download Standalone Binary (Recommended)
+### Quick Install (macOS & Linux)
 End users do **not** need Node.js, npm, or the Rust toolchain installed:
 
-1. Download the latest pre-compiled binary for your operating system from the **[Releases](https://github.com/FerrarioChristian/omnideps/releases)** page.
-2. Grant executable permissions (Linux / macOS):
+```bash
+curl -fsSL https://raw.githubusercontent.com/FerrarioChristian/omnideps/master/install.sh | bash
+```
+
+### Download Standalone Binary Manually
+1. Download the latest pre-compiled binary for your operating system from the **[Releases](https://github.com/FerrarioChristian/omnideps/releases/latest)** page (`omnideps-macos-aarch64`, `omnideps-macos-x86_64`, `omnideps-linux-x86_64`, or `omnideps-windows-x86_64.exe`).
+2. Rename and grant executable permissions (Linux / macOS):
    ```bash
-   chmod +x omnideps
-   sudo mv omnideps /usr/local/bin/
+   # Example for Apple Silicon macOS (substitute your downloaded filename)
+   chmod +x omnideps-macos-aarch64
+   xattr -d com.apple.quarantine omnideps-macos-aarch64 2>/dev/null || true
+   sudo mv omnideps-macos-aarch64 /usr/local/bin/omnideps
    ```
-3. Run `omnideps --help` to verify the installation.
+3. Run `omnideps --version` or `omnideps --help` to verify the installation.
 
 ---
 
@@ -88,28 +95,34 @@ omnideps analyze /path/to/target/project -o output_graph.json
 ```
 
 **Common Flags:**
-- `-o, --output <FILE>`: Save dependency graph in standard JSON (automatically creates Cytoscape format alongside).
-- `-c, --csv <FILE>`: Export high-level metrics and relation counts to a CSV file.
-- `--config <FILE>`: Provide a custom configuration file for language filters and parsing depth.
-- `-d, --debug-refs`: Print verbose tracing for resolved and unresolved symbol references.
+- `-o, --output <FILE>`: Save the dependency graph in Cytoscape.js JSON format.
+- `--raw`: Also export the canonical raw `DependencyGraph` JSON (`raw_<output>`, or `raw_graph.json` when `-o` is omitted).
+- `-c, --csv <FILE>`: Export entity summary counts (`total_modules,total_structured,total_free`) to a CSV file.
+- `-s, --summary`: Print high-level analysis summary metrics to the terminal.
+- `--config <FILE>`: Provide a custom `omnideps.json` configuration file defining language strategies.
+- `-d, --debug-refs` / `-f, --failed-only`: Print tracing for all references or only unresolved references.
 
 ### 2. Interactive Web Visualizer
-Start the embedded local server and launch the browser visualizer:
+Start the embedded web server to explore graphs interactively:
 
 ```bash
-omnideps serve
+# Bind to loopback and automatically open your default browser
+omnideps serve --host 127.0.0.1
+
+# Or run headless/container-friendly on 0.0.0.0:3000 (default)
+omnideps serve --port 3000
 ```
 
-This starts a lightweight HTTP server on `127.0.0.1:3000` (configurable via `--port <PORT>`) and automatically opens your default browser. You can trigger new analyses and inspect Cytoscape graphs directly within the UI.
+Supports `--host <HOST>` (or `HOST` env var, default `0.0.0.0`) and `-p, --port <PORT>` (default `3000`). The browser opens automatically when bound to a loopback address (`127.0.0.1` / `::1`).
 
 ### 3. Benchmarking Suite
-Evaluate precision and recall against ground-truth benchmarks:
+Evaluate extraction accuracy against curated ground-truth benchmarks:
 
 ```bash
 # Run a specific benchmark suite
-omnideps benchmark run tests/benchmarks/benchmark-rust -o ./results
+omnideps benchmark run tests/benchmarks/benchmark-java -o ./results
 
-# Run all benchmarks and produce aggregated metrics (results.csv)
+# Run all benchmarks from the repository root and append metrics to results.csv
 omnideps benchmark all -o ./results
 ```
 
@@ -132,7 +145,7 @@ omnideps export-cyto input.json cytoscape_graph.json
 
 ## Building from Source
 
-To compile Omnideps from source, ensure you have **Rust** (stable toolchain) and **Node.js** (>= 18) installed.
+To compile Omnideps from source, ensure you have **Rust 1.85+** (Edition 2024 support), **Node.js 20+**, and a C compiler toolchain (`gcc`/`clang`) for Tree-sitter grammars.
 
 1. **Clone the repository:**
    ```bash
